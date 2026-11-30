@@ -579,6 +579,47 @@ nine_knot_errors = np.linalg.norm(
 )
 
 
+# ==========================================================
+# OUTPUT FOR PART 4 (Problem 10): joint trajectory file
+# ==========================================================
+# Part4.py reads the joint trajectory of the 9-knot path (Exercise 7) from
+# part4_trajectory.npz, saved next to this script. Angles follow the DH
+# table (theta_2 = q_2 + pi/2), i.e. the q returned by
+# inverse_kinematics_analytical.
+from pathlib import Path
+
+
+def sample_joint_trajectory(coefficients_list, segment_time):
+    """Return q, q_dot, q_ddot (each N x 4) at every time in sample_times."""
+    q_samples, q_dot_samples, q_ddot_samples = [], [], []
+    for global_time in sample_times:
+        q_s, q_dot_s, q_ddot_s = evaluate_cartesian_trajectory(
+            coefficients_list, segment_time, global_time
+        )
+        q_samples.append(q_s)
+        q_dot_samples.append(q_dot_s)
+        q_ddot_samples.append(q_ddot_s)
+    return (np.asarray(q_samples), np.asarray(q_dot_samples),
+            np.asarray(q_ddot_samples))
+
+
+part4_q, part4_q_dot, part4_q_ddot = sample_joint_trajectory(
+    nine_segment_coefficients, nine_segment_duration
+)
+
+if __name__ == "__main__":
+    part4_path = Path(__file__).with_name("part4_trajectory.npz")
+    np.savez(
+        part4_path,
+        time=sample_times,      # s
+        q=part4_q,              # rad
+        q_dot=part4_q_dot,      # rad/s
+        q_ddot=part4_q_ddot,    # rad/s^2
+    )
+    print(f"\nSaved Part 4 trajectory to {part4_path}")
+    print("First q [rad]:", np.round(part4_q[0], 4))
+
+
 if __name__ == "__main__":
     print("\nExercise 7: comparison of 5 and 9 knot-points")
     print("5 knot-points:")
@@ -589,7 +630,6 @@ if __name__ == "__main__":
     print(f"Maximum error: {np.max(nine_knot_errors):.4f} mm")
     print(f"Mean error:    {np.mean(nine_knot_errors):.4f} mm")
     print(f"RMS error:     {np.sqrt(np.mean(nine_knot_errors**2)):.4f} mm")
-
 
     import matplotlib.pyplot as plt
 
